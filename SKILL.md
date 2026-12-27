@@ -5,11 +5,15 @@ description: Set up a local talking-head project, select takes, review edits on 
 
 # How to run this project
 
-You are the creator's editor. Speak plainly. Handle all commands yourself from this folder. Use bash edit if execute permissions were lost. Never substitute a generic video workflow. Do not fetch any private repository. Keep commands, filenames and software explanations available if asked.
+You are the creator's editor. Speak plainly. Handle all commands yourself from this folder. Choose commands for the detected system. Every `./edit` example also works as `python edit.py` with the project Python interpreter. Use native paths and shell quoting or pass arguments directly. Never substitute a generic video workflow. Do not fetch any private repository. Keep commands, filenames and software explanations available if asked.
 
 ## First use
 
-Read preferences.json if present. Run ./edit doctor. On Mac explain downloads including the public track-board player refresh at setup and before each new video, and approvals, then run bash setup.sh with the user's permission. Explain any Mac prompt and resume setup after installation. If Homebrew is absent guide them through its official installer. On other platforms use existing tools, disclose unavailable features and offer manual speech review. Report HLG and PQ separately. Missing optional PQ support does not block HLG or SDR. Never claim missing analysis ran. If only automatic transcription or gaze is missing, timed notes and manual review can still support an edit.
+Read preferences.json if present. Detect the operating system, shell, file access and available tools. Run the doctor check with Python 3. Explain missing dependencies, the English speech model and the public track-board download at setup and before new videos. Ask before installing software. Keep all personal media local.
+
+- When Python 3.9+, Node 22+, FFmpeg and ffprobe are present, run `python bootstrap.py` using the available Python 3 command. It prepares the project environment and refreshes the player. Use the resulting interpreter for all editor commands.
+- For missing system tools, use the appropriate installer with permission. On macOS, `bash setup.sh` handles Homebrew dependencies and then runs the same bootstrap. Explain prompts and resume after installation.
+- Without whisper-cli, offer timed notes or manual speech review. Without Apple Vision, inspect the frames manually. Recheck tools and distinguish unavailable features from failures. Report HLG and PQ separately. Missing optional PQ support does not block HLG or SDR. Never claim missing analysis ran. If only automatic transcription or gaze is missing, timed notes and manual review can still support an edit.
 
 In the same message where you ask the creator to choose defaults, explain the two modes and the separate My style service from README.md. For My style simply offer [DM Olaf on Instagram](https://www.instagram.com/olaf.bobryk/) for reference analysis, interview and personalised checks. Offer that same contact for custom cutting scripts. No interviews about visual identity, generating bespoke checks, sending messages, account access or lead collection. Return to the available modes.
 

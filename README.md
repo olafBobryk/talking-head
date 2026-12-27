@@ -6,14 +6,16 @@ Turn raw talking-head recordings into an edit you can review with your agent. Ch
 
 ## Instant Setup
 
-**First-time bootstrap** · Paste this into an agent that can work on your Mac.
+**First time** · Paste this into your agent.
 
 ```text
-I want to edit talking-head videos on my Mac. Set up a fresh, reusable project from https://github.com/olafBobryk/talking-head. Keep any earlier setup and recordings untouched.
+Set up https://github.com/olafBobryk/talking-head so I can edit talking-head videos and reuse the same project for future recordings. Keep my existing work untouched and my footage private.
 
-Explain my editing options and ask which defaults to save. Show me it works by checking the local tools, generating the project map and opening the sample trackboard. Verify playback and that you can add and undo a marker. Tell me what you actually tested, where to return for my next video and what to say to start it.
+First check your tools, permissions and access to the computer where I’ll edit. If you need a different environment or permission, tell me what and why in one line. Otherwise start now. Read AGENTS.md and SKILL.md, adapt setup to my system and do as much as you can yourself.
 
-First check whether you can work directly on my Mac. If switching environments or granting access would help, tell me what and why in one line. Otherwise start now. Follow the project instructions, explain things plainly and do everything you can yourself. If only I can do something, give me that one step and wait. Ask before installing software, accepting security warnings, deleting anything, spending money, changing account settings or sharing anything. If blocked, show the exact error and what you tried.
+Explain my editing options and ask which defaults to save. Generate the project map, play the sample trackboard, add a marker and undo it. Show me what passed, what’s unavailable and how to start my next video.
+
+Ask before installing software, deleting anything, accepting security warnings, spending money, changing account settings or sharing anything. If only I can do a step, give me that step and wait. If blocked, show the error and what you tried.
 ```
 
 **Already cloned** · Open the project folder and paste this.
@@ -24,7 +26,7 @@ First check whether you can work directly on my Mac. If switching environments o
 
 > Show me the latest preview and decisions for the video I was working on. Tell me what needs my input before you continue.
 
-Setup can require Apple's developer tools, Homebrew, a local English speech model and permission to install software. Your agent can explain any step. Setup and each new video fetch the latest [track-board](https://skills.sh/olafbobryk/skills/track-board) player from [Olaf’s public skills](https://github.com/olafBobryk/skills/tree/main/track-board) through the skills.sh CLI. The download runs in a temporary project with CLI telemetry disabled. Talking Head keeps its own generator for marker-only reviews, removes external fonts and keeps feedback local. If an update fails validation or the network is down, the last working or bundled player stays available. Existing boards keep their original playback code. Run `python3 engine/refresh_board.py` to refresh manually.
+Use an agent with project file and command access. Browser access lets it verify playback. Ask your agent to run `bootstrap.py` with Python 3 once the core tools are available. On macOS, `bash setup.sh` can also install missing dependencies. Setup and each new video fetch the latest [track-board](https://skills.sh/olafbobryk/skills/track-board) player from [Olaf’s public skills](https://github.com/olafBobryk/skills/tree/main/track-board) through the skills.sh CLI. The download runs in a temporary project with CLI telemetry disabled. Talking Head keeps its own generator for marker-only reviews, removes external fonts and keeps feedback local. If an update fails validation or the network is down, the last working or bundled player stays available. Existing boards keep their original playback code. Run `python3 engine/refresh_board.py` to refresh manually.
 
 The first download needs internet. Keep the originals in place through export.
 
@@ -48,9 +50,9 @@ Open Map.html after setup to find the current step and earlier rounds. Each vide
 
 ## Boundaries
 
-Mac first. English speech by default. Local media processing, with the usual access of your chosen agent to files you give it. Keep this project private after setup. Share a fresh copy without your footage or settings. The editor never posts or sends a DM.
+English speech by default. Local media processing, with the usual access of your chosen agent to files you give it. Keep this project private after setup. Share a fresh copy without your footage or settings. The editor never posts or sends a DM.
 
-This is an agent-driven editor. The agent chooses takes, interprets feedback and designs Free range visuals. Commands and file formats are in [the workflow](SKILL.md). The tools can also run on Linux with Python 3.9+, NumPy, Node 22+, FFmpeg and ffprobe. Local transcription needs whisper-cli and a model. Without them, the agent needs timed notes or direct access to review speech. Apple gaze analysis requires macOS and Swift. For HDR recordings, HLG uses the FFmpeg lut3d filter. PQ requires zscale and tonemap. See [verification](TESTING.md).
+This is an agent-driven editor. The agent chooses takes, interprets feedback and designs Free range visuals. Commands and file formats are in [the workflow](SKILL.md). The core editor uses Python 3.9+, NumPy, Node 22+, FFmpeg and ffprobe. Use the Python entry point on systems without a POSIX shell. macOS and Linux have been tested to different extents. Native Windows remains unverified. Local transcription needs whisper-cli and a model. Without them, the agent needs timed notes or direct access to review speech. Automatic gaze analysis uses Apple Vision on macOS with Swift. Elsewhere, review the frames manually. For HDR recordings, HLG uses the FFmpeg lut3d filter. PQ requires zscale and tonemap. See [verification](TESTING.md).
 
 ## Docs
 

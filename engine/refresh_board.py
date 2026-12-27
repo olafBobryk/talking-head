@@ -35,15 +35,15 @@ def refresh():
         def run(*cmd):
             subprocess.run(cmd, cwd=stage, check=True, timeout=90, stdout=subprocess.DEVNULL,
                            env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "DISABLE_TELEMETRY": "1"})
-        run("npx", "-y", "skills@1.12.2", "add", SOURCE, "--skill", "track-board",
-            "--agent", "codex", "--project", "--copy", "--no-telemetry", "-y")
-        lock = json.loads((stage / "skills-lock.json").read_text())["skills"]["track-board"]
+        run("npx.cmd" if os.name == "nt" else "npx", "-y", "skills@1.12.2", "add", SOURCE, "--skill", "track-board",
+            "--project", "--copy", "--no-telemetry", "-y")
+        lock = json.loads((stage / "skills-lock.json").read_text(encoding="utf-8"))["skills"]["track-board"]
         rev = lock["commit"]
         if lock["source"] != SOURCE or not re.fullmatch("[0-9a-f]{40}", rev):
             raise ValueError("unexpected skill source")
         skill = stage / ".agents/skills/track-board"
         player = stage / "player.html"
-        player.write_text(f'<!-- track-board {rev} -->\n' + adapt((skill / "assets/track-template.html").read_text()))
+        player.write_text(f'<!-- track-board {rev} -->\n' + adapt((skill / "assets/track-template.html").read_text(encoding="utf-8")), encoding="utf-8")
         run("node", ROOT / "tests/board-runtime.mjs", player)
         run("node", ROOT / "board/scripts/make-board.mjs", "--check", ROOT / "Example/board.json", player)
         player.replace(CACHE / "player.html")

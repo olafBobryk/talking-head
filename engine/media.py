@@ -93,6 +93,7 @@ def render(job,tl,target,master=False):
         if s["hdr"]=="arib-std-b67":
             from hlg import CACHE,write_cube
             cube=CACHE if CACHE.exists() else write_cube(CACHE)
+            cube=cube.as_posix().replace(":", r"\:")
             color=("scale=in_color_matrix=bt2020:in_range=tv:out_range=pc,format=gbrp16le,"
                    f"lut3d=file='{cube}':interp=tetrahedral,"
                    "scale=out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p10le,"
