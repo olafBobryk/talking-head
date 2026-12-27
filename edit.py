@@ -25,13 +25,19 @@ def doctor():
     if checks["node"]: checks["node"]=int(run("node","-p","process.versions.node.split('.')[0]"))>=22
     if checks["ffmpeg"]:
         checks["H.264"]="libx264" in run("ffmpeg","-hide_banner","-encoders")
-        checks["PQ conversion (optional)"]="zscale" in run("ffmpeg","-hide_banner","-filters")
+        filters=run("ffmpeg","-hide_banner","-filters")
+        checks["HLG conversion (optional)"]="lut3d" in filters
+        checks["PQ conversion (optional)"]=all(f in filters for f in ("zscale","tonemap"))
     try:
         import numpy
         checks["numpy"]=True
     except ImportError: checks["numpy"]=False
     print(json.dumps(checks,indent=2))
-    if not all(checks.values()): print("Some features need setup or manual review. See README.md.")
+    if not all(v for k,v in checks.items() if "(optional)" not in k): print("Some features need setup or manual review. See README.md.")
+    if checks.get("PQ conversion (optional)") is False:
+        print("PQ footage needs FFmpeg with zscale and tonemap. This does not affect HLG or SDR.")
+    if checks.get("HLG conversion (optional)") is False:
+        print("HLG footage needs FFmpeg with lut3d.")
 def main():
     parser=argparse.ArgumentParser()
     sub=parser.add_subparsers(dest='cmd',required=True)

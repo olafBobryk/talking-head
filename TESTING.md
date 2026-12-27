@@ -6,7 +6,7 @@ Open Example/index.html in a desktop browser. It contains a short synthetic spee
 
 ## First real video
 
-1. Unzip a fresh copy. Open the entire folder in an agent and use the README setup prompt. Check the agent explains the technical steps and offers Clean cut, Free range and the Instagram referral. Choosing My style should only offer contact.
+1. Clone a fresh copy from GitHub. Open the entire folder in an agent and use the README setup prompt. Check the agent explains the technical steps and offers Clean cut, Free range and the Instagram referral. Choosing My style should only offer contact.
 2. Choose Clean cut. Give it a copy of a raw phone take with a false start, a glance away and a deliberate pause. Keep the published version and previous edit decisions to yourself until after the test.
 3. Check that the first board plays just the opening. Leave a marker, copy the notes, and request a change. The revised opening should pause again. Check both boards in Map.html.
 4. Approve the revised opening. Check where each cut lands, listen for doubled words and compare the pauses with the source. The master must wait for separate approval. Inspect the final file at full resolution, including skin tones, audio sync and end frame.
@@ -27,7 +27,7 @@ Use .venv/bin/python for the last command if NumPy is installed there. The walkt
 
 Linux checks passed for the 29 original board tests, marker and cutdown logic, two-mode walkthrough, and a synthetic HLG opening. A separate agent in a fresh directory with an isolated home edited a synthetic spoken recording with timed notes, returned two opening rounds and a full preview, then exported a 6.93-second master. The agent used the host's existing tools. This was not a fresh Mac installation.
 
-The real browser interaction, macOS setup, English model download and automatic transcription, live gaze analysis, original iPhone footage and independent human trial remain unverified. Synthetic media cannot validate cut taste. The comparison checks sample visual similarity, not audio content. Inspect sound and color yourself before posting.
+On an Apple silicon Mac with Homebrew, Swift, Node, FFmpeg and whisper-cli already installed, a fresh agent cloned the public repository, installed NumPy, downloaded the English model and transcribed the synthetic sample. WebKit played the board and verified marker creation and undo. Chrome also passed copy, redo, reload and cut toggling. Both synthetic walkthrough modes passed on macOS. A Mac without these prerequisites and an independent human trial remain unverified. Synthetic media cannot validate cut taste. The comparison checks sample visual similarity, not audio content. Inspect sound and color yourself before posting.
 
 ## Implementation notes
 
