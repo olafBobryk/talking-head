@@ -31,7 +31,10 @@ with tempfile.TemporaryDirectory(prefix="new creator ") as temp:
     write(Path('full.json'),dict(pieces=[a,b]))
     write(Path('bad.json'),dict(pieces=[a],visuals="hue=s=0"))
     edit("opening","one","bad.json",fail="Clean cut")
+    write(Path("videos/one/clip0/words.json"),[{"t":.35,"w":"hello"},{"t":2.2,"w":"last"}])
     edit("opening","one","first.json")
+    words=read(Path("videos/one/rounds/r001/words.json"))
+    assert len(words)==1 and words[0]["w"]=="hello" and abs(words[0]["t"]-.25)<.001
     edit('full','one','full.json',fail='Wait for approval')
     edit('opening','one','first.json')
     edit('approve','one','r001','--quote','yes',fail='latest')
@@ -41,6 +44,8 @@ with tempfile.TemporaryDirectory(prefix="new creator ") as temp:
     write(Path('changed.json'),dict(pieces=[b,a]))
     edit('full','one','changed.json',fail="Opening changed")
     edit('full','one','full.json')
+    words=read(Path("videos/one/rounds/r003/words.json"))
+    assert [w["w"] for w in words]==["hello","last"] and abs(words[1]["t"]-1.4)<.02
     edit('export','one','r003',fail='Approve the full')
     edit('approve','one','r003','--quote','test accept full')
     edit('export','one','r003')

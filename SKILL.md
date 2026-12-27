@@ -35,6 +35,8 @@ Link Map.html. Never start a video without an identified recording.
 
 Omit unused arguments. Use a unique short name. The first file determines the canvas and output rate. Confirm mismatched framing. Source paths and checksums stay local. Keep plans and assets in videos/short-name. No concurrent commands on one project.
 
+Let inspect finish, including the full source gaze scan. Long 4K recordings can take many minutes. Never interrupt analysis because it is slow or override the commands with custom code. Check gaze.json for a skip or missing samples before reporting success. Word timings are estimates. Check actual speech boundaries against audio.
+
 Review the original speech and clip0, clip1, etc. Each has speech.json (candidate intervals in seconds), words.json (word starts t and text w), and gaze.json. Use any supplied script to compare all attempts. Retain the actual wording and meaningful deviations. Identify false starts, repeats and missing lines. Prefer complete, fluent takes with eye contact, then energy. Check off-camera flags visually, especially both sides of joins. If gaze is unavailable inspect frames manually and disclose the limitation. Never remove a line based solely on a flag. Keep word tails and intentional pauses. Avoid filling a missing transcript by guessing. If given timed notes, align them with the intervals. If necessary use a temporary audio excerpt and ask a focused question.
 
 ## First preview only

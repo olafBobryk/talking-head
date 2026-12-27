@@ -20,7 +20,7 @@ def board(job,folder,tl,plan,kind,meta):
         name=f"still{j}.jpg"
         ff("-ss",x['a']+(x['b']-x['a'])/3,"-i",proxy,"-frames:v",1,"-vf","scale=160:-2",out/name)
         spans.append(dict(name=x["label"],a=x["a"],b=x["b"],thumb=name))
-        p=folder.parent.parent/("clip"+str(x["clip"]))/"words.json"
+        p=ROOT/"videos"/job["id"]/("clip"+str(x["clip"]))/"words.json"
         if p.exists():
             for word in read(p):
                 if x["start"]<=word["t"]<x["end"]:

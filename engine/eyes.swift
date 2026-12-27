@@ -95,6 +95,7 @@ func person(_ img: CGImage, _ b: CGRect) -> (Int, Float) {
 
 var out: [String] = []
 for f in files {
+    autoreleasepool {
     var faces: [String] = []
     if let src = CGImageSourceCreateWithURL(dir.appendingPathComponent(f) as CFURL, nil),
        let img = CGImageSourceCreateImageAtIndex(src, 0, nil) {
@@ -134,6 +135,7 @@ for f in files {
         }
     }
     out.append("{\"f\":\"\(f)\",\"faces\":[\(faces.joined(separator: ","))]}")
+    }
 }
 print("[" + out.joined(separator: ",") + "]")
 
