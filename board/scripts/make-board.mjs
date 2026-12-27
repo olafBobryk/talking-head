@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, statS
 import { dirname, join, resolve, isAbsolute, normalize } from "node:path";
 import { execFileSync } from "node:child_process";
 
-const TEMPLATE = join(import.meta.dirname, "..", "assets", "track-template.html");
+const TEMPLATE = process.argv[4] ?? join(import.meta.dirname, "..", "assets", "track-template.html");
 const OPEN = '<script type="application/json" id="board">';
 const MAX_BYTES = 15_000_000; // an Artifact's per-file limit
 const EPS = 1e-3;

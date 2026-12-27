@@ -37,4 +37,5 @@ if [ -z "${WHISPER_MODEL:-}" ]; then
     mv "$tmp" "$model"
   fi
 fi
+.venv/bin/python engine/refresh_board.py
 .venv/bin/python edit.py doctor

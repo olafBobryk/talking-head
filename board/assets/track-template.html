@@ -1,7 +1,10 @@
+<!-- track-board fbb8716a6bc9ddf5fda6cf1ca8cb0e6256c635c4 -->
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: blob: data:; media-src 'self' file: blob:; connect-src 'self' file:">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Project Track Board</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+
 <!--
   Track board template (track-board skill, composed on decision-board).
   The whole piece plays on a track of its segments; each open decision is a blue slot on the track with A/B/C...
@@ -119,9 +122,11 @@ h1 span{color:var(--muted);font-weight:400}
 .seg .nm{position:absolute;left:4px;bottom:3px;font:600 10px var(--font);color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
 .slot{position:absolute;top:0;height:calc(var(--top) + 136px);border:2px solid var(--slot);border-radius:8px;background:var(--slot-soft);pointer-events:none}
 .slot.done{border-color:var(--rec);background:var(--rec-soft)}
-.slot .opts{position:absolute;left:-2px;top:-2px;display:flex;flex-direction:column;gap:4px;padding:6px;pointer-events:auto;min-width:150px}
+.slot .opts{position:absolute;left:-2px;top:-2px;display:flex;flex-direction:column;gap:4px;padding:6px;width:max-content;z-index:1}
+.slot .opt{pointer-events:auto}
 .slot.end .opts{left:auto;right:-2px;align-items:flex-end}
-.slot .q{font:700 11px var(--mono);color:var(--slot);margin-bottom:1px;white-space:nowrap}
+.slot .q{font:700 11px var(--mono);color:var(--slot);background:var(--panel);border-radius:4px;padding:0 3px;margin:0 0 1px -3px;align-self:flex-start;white-space:nowrap}
+.slot.end .q{align-self:flex-end;margin-right:-3px}
 .slot.done .q{color:var(--rec)}
 .opt{display:flex;align-items:center;gap:6px;font:500 12px var(--font);text-align:left;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
 .opt[aria-pressed="true"]{border-color:var(--slot);box-shadow:inset 0 0 0 1px var(--slot)}
@@ -200,7 +205,7 @@ const DUR = CFG.duration || Math.max(...CFG.spans.map(s => s.b));
 const pct = t => (t / DUR * 100) + "%";
 const FPS = CFG.fps || 30, frameOf = t => Math.floor(t * FPS + 1e-6);
 // Seek to the middle of a frame, so every browser shows that exact frame.
-const seekFrame = f => { main.currentTime = Math.min(DUR - 0.5 / FPS, Math.max(0, (f + 0.5) / FPS)); sync(true); };
+const seekFrame = f => { run++; main.currentTime = Math.min(DUR - 0.5 / FPS, Math.max(0, (f + 0.5) / FPS)); sync(true); };
 const screen = $("screen"), track = $("track"), lane = $("lane"), head = $("head"), badge = $("badge"), tc = $("tc"), play = $("play");
 
 $("title").append(CFG.title, " ", el("span", null, "· " + CFG.hint));
@@ -220,6 +225,18 @@ Object.entries(CFG.videos).forEach(([key, cfg]) => {
   V[key] = {v, start: cfg.start || 0, audio: !!cfg.audio};
 });
 const main = V[BASE].v;
+// Play from a time once every video it needs is ready there. A newer play, seek or scrub (run) cancels the wait.
+let run = 0;
+async function playFrom(at) {
+  const me = ++run; main.pause(); main.currentTime = at; sync("cue"); // re-seek the alternates too: resumed without it they start off
+  const ready = ([k, {v}]) => (k !== BASE && !needed(k, at)) || (v.readyState >= 3 && !v.seeking);
+  for (let i = 0; i < 100 && me === run && !Object.entries(V).every(ready); i++) await new Promise(r => setTimeout(r, 20));
+  if (me === run) main.play().catch(() => {});
+}
+// Safari only plays a video with sound outside a click if a click has started it once before, and iOS loads none until then.
+let unlocked = false;
+const unlock = () => { if (unlocked) return; unlocked = true; Object.values(V).forEach(({v}) => { if (v.paused) { v.play().catch(() => {}); v.pause(); } }); };
+addEventListener("click", unlock, true); addEventListener("keydown", unlock, true);
 
 CFG.spans.forEach(s => {
   const d = el("button", "seg"); d.type = "button"; d.style.width = pct(s.b - s.a); d.title = `${s.name} · ${s.a.toFixed(2)} s`;
@@ -244,16 +261,18 @@ addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
   if (k === "z") { e.preventDefault(); stepHistory(!e.shiftKey); } else if (k === "y" && e.ctrlKey) { e.preventDefault(); stepHistory(false); }
 });
+if (!CFG.slots.length) { $("foot").hidden=true; document.querySelector(".notes").hidden=true; }
+async function copyNotes(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { window.prompt("Select and copy your notes",text); throw Error("Manual copy"); }
+}
 function setPick(sl, i, replay) {
   pick[sl.id] = i; optsOf[sl.id].querySelectorAll("button.opt").forEach((x, j) => x.setAttribute("aria-pressed", j === i ? "true" : "false"));
-  if (replay) { main.currentTime = Math.max(0, sl.a - LEAD); sync(true); main.play(); } else sync(true);
+  if (replay) playFrom(Math.max(0, sl.a - LEAD)); else sync(true);
 }
-if (!CFG.slots.length) { $("foot").hidden=true; document.querySelector(".notes").hidden=true; }
-const maxOpts = Math.max(0,...CFG.slots.map(s => s.options.length + (s.decided ? 1 : 0)));
-track.style.setProperty("--top", Math.max(92, 30 + maxOpts * 28) + "px");
 CFG.slots.forEach(sl => {
   pick[sl.id] = sl.decided ? sl.decided.option : (sl.rec ?? 0);
-  const d = el("div", "slot" + (sl.decided ? " done" : "") + (sl.a / DUR > 0.8 ? " end" : ""));
+  const d = el("div", "slot" + (sl.decided ? " done" : ""));
   d.style.left = pct(sl.a); d.style.width = pct(sl.b - sl.a);
   const o = el("div", "opts"); optsOf[sl.id] = o; o.setAttribute("role", "group"); o.setAttribute("aria-label", `${sl.id} ${sl.question || ""}`);
   o.append(el("span", "q", sl.id));
@@ -290,12 +309,24 @@ CFG.slots.forEach(sl => {
   $("notes").append(n);
 });
 
+// The option boxes never overlap, however narrow the slots: a box that would cover another moves to a row below it, and one
+// that would run past the end of the track hangs from its slot's right edge.
+function placeBoxes() {
+  const rows = [], W = track.clientWidth, boxes = CFG.slots.map(sl => {
+    const o = optsOf[sl.id], w = o.offsetWidth, left = sl.a / DUR * W, end = left + w > W, x = end ? sl.b / DUR * W - w : left;
+    o.parentNode.classList.toggle("end", end);
+    let i = rows.findIndex(r => r.every(q => x >= q.x + q.w + 4 || q.x >= x + w + 4)); if (i < 0) i = rows.push([]) - 1;
+    rows[i].push({x, w, h: o.offsetHeight}); return [o, i];
+  });
+  const tops = []; let y = 0; rows.forEach(r => { tops.push(y); y += Math.max(...r.map(q => q.h)); });
+  boxes.forEach(([o, i]) => { o.style.top = tops[i] - 2 + "px"; });
+  track.style.setProperty("--top", Math.max(92, y + 4) + "px");
+}
+placeBoxes(); addEventListener("resize", placeBoxes);
+{ const seen = new ResizeObserver(placeBoxes); Object.values(optsOf).forEach(o => seen.observe(o)); } // fonts loading, page shown later
+
 // Markers: a click on the video drops an id (M1, M2...) to name in chat. It records when, where and which option showed.
 // Ids are never reused: a removed marker stays stored as removed.
-async function copyNotes(text) {
-  try { await navigator.clipboard.writeText(text); }
-  catch { window.prompt("Select and copy your notes",text); throw Error("Manual copy"); }
-}
 const marks = new Map(), dots = new Map(), KEY = "track-board:" + CFG.title;
 let db = null, ready = false, note = "";
 const where = m => ["upper", "middle", "lower"][Math.min(2, Math.floor(m.y * 3))] + " " + ["left", "centre", "right"][Math.min(2, Math.floor(m.x * 3))];
@@ -305,7 +336,7 @@ const clean = d => ({n: +d.n || 0, t: +d.t || 0, x: +d.x || 0, y: +d.y || 0, seg
 function drawMarks() {
   dots.forEach(d => d.remove()); dots.clear(); track.querySelectorAll(".pin").forEach(p => p.remove());
   const box = $("marks"); box.replaceChildren();
-  const go = m => { main.pause(); main.currentTime = m.t; sync(true); };
+  const go = m => { run++; main.pause(); main.currentTime = m.t; sync(true); };
   live().forEach(m => {
     const id = "M" + m.n, d = el("span", "dot", id); d.style.left = m.x * 100 + "%"; d.style.top = m.y * 100 + "%"; d.hidden = true; screen.append(d); dots.set(id, d);
     const p = el("button", "pin", id); p.type = "button"; p.style.left = pct(m.t); p.title = says(m); p.addEventListener("click", e => { e.stopPropagation(); go(m); }); track.append(p);
@@ -317,7 +348,7 @@ function drawMarks() {
   if (live().length) {
     const c = el("button", "copy", "Copy"); c.type = "button"; box.append(c);
     c.addEventListener("click", () => copyNotes(live().map(m => `M${m.n}: ${says(m)}`).join("\n")).then(() => { c.textContent = "Copied"; }, () => { c.textContent = "Copy manually"; }));
-  } else if (ready) box.append("Click the picture to add a marker. Copy your notes into chat.");
+  } else if (ready) box.append("Click the video to drop a marker, then name it in chat (\"at M1, …\").");
   if (ready) box.append(el("span", "keys", `${/Mac|iP/.test(navigator.platform) ? "⌘Z" : "Ctrl+Z"} undoes a marker or a pick`));
   if (!ready) box.append("Loading markers…"); else if (note) box.append(note);
 }
@@ -394,7 +425,7 @@ function drawCuts() {
 function setCut(id, off, replay) {
   off ? gone.add(id) : gone.delete(id); drawCuts();
   if (cutDb) cutDb.doc("cuts/" + id).set({removed: off}).catch(() => {}); else { try { localStorage.setItem(CKEY, JSON.stringify([...gone])); } catch {} }
-  if (replay) { main.currentTime = Math.max(0, Math.min(...cutParts.filter(p => p.cut === id).map(p => p.a)) - LEAD); sync(true); main.play(); }
+  if (replay) playFrom(Math.max(0, Math.min(...cutParts.filter(p => p.cut === id).map(p => p.a)) - LEAD));
 }
 function toggleCut(id) { const off = !gone.has(id); record(() => setCut(id, !off, true), () => setCut(id, off, true)); setCut(id, off, true); }
 if (CUT) (async () => {
@@ -413,19 +444,46 @@ function shownKey(t) {
   const sl = CFG.slots.find(s => t >= s.a && t < s.b);
   return sl ? [sl, sl.options[pick[sl.id]].video] : [null, BASE];
 }
+// An alternate is needed while it shows and for the 1.5 s before, so it is already running when its slot starts.
+const needed = (k, t) => CFG.slots.some(s => t < s.b && t > s.a - 1.5 && s.options[pick[s.id]].video === k);
+// Never correct a playing video with seeks: each one stalls it, which causes more drift. The video whose sound plays runs
+// untouched and the other follows it with small speed changes. Seeks are for a pause, a start, or being over half a second off.
+// Sound takes a moment to start. So an alternate with sound starts together with the base, or CUE seconds ahead when the
+// base is already running; a silent one is cued CUE ahead and starts when the base gets there.
+// Sound is handed over with an inaudible volume (HUSH), not mute or volume 0: turning those off freezes a playing video.
+// iOS puts the volume back to 1 a moment later, so there it does mute.
+const CUE = 0.25, HUSH = 0.001, probe = el("video");
+let HASVOL = false; probe.volume = 0; setTimeout(() => { HASVOL = probe.volume === 0; }, 100);
+let vol = main.volume, hushed = false; // the volume the viewer set, and whether the base is handed over
+let from = 0; // where the base last started
+let clock = 0; // the base's time, never stepping back while it plays: on iOS a mute does that, and the slot would flicker
 function sync(force) {
-  const t = main.currentTime, [sl, key] = shownKey(t);
-  for (const [k, {v, start}] of Object.entries(V)) {
+  const t = main.currentTime;
+  if (force || main.paused || main.seeking || t > clock || t < clock - 0.5) clock = t;
+  const [sl, key] = shownKey(clock), quiet = main.dataset.userMuted === "1";
+  let rate = 1;
+  for (const [k, {v, start, audio}] of Object.entries(V)) {
     if (k === BASE) continue;
-    const local = t - start, inside = local >= 0 && (!v.duration || local <= v.duration);
-    if (inside && (force || Math.abs(v.currentTime - local) > 0.06)) v.currentTime = local;
-    if (!inside && local < 0 && v.currentTime !== 0 && v.paused) v.currentTime = 0;
-    if (inside && !main.paused && v.paused) v.play().catch(() => {});
-    if ((main.paused || !inside) && !v.paused) v.pause();
-    v.style.opacity = k === key ? 1 : 0;
-    v.muted = !(k === key && V[k].audio);
+    const local = t - start, shown = k === key, need = needed(k, clock), inside = local >= 0 && (!v.duration || local < v.duration);
+    const sound = shown && audio && !quiet, cue = local + (shown || (audio && main.paused) ? 0 : CUE);
+    v.style.opacity = shown ? 1 : 0; v.muted = HASVOL ? !audio || quiet : !sound; if (HASVOL) v.volume = sound ? vol : HUSH;
+    if (!need || !inside) { if (!v.paused) v.pause(); if (need && local < 0 && v.currentTime > 0 && !v.seeking) v.currentTime = 0; continue; }
+    const d = v.currentTime - local;
+    if (main.paused || main.seeking) { if (!v.paused) v.pause(); if (force === "cue" || (force && Math.abs(v.currentTime - cue) > 0.004)) v.currentTime = cue; continue; }
+    if (v.seeking) continue;
+    if (v.paused) {
+      if (d < -0.3 || d > 0.5) v.currentTime = cue;
+      else if (!v.ended && (audio ? d < CUE + 0.05 : d < 0.02 && Math.abs(t - from) > 0.05)) v.play().catch(() => {}); // a clip that ends a hair early holds its last frame
+      continue;
+    }
+    const nudge = Math.abs(d) < 0.012 ? 0 : Math.max(-0.15, Math.min(0.15, d * 2));
+    if (Math.abs(d) > 0.5) v.currentTime = local;
+    else if (shown && audio) { rate = 1 + nudge; if (v.playbackRate !== 1) v.playbackRate = 1; } // the hidden base follows
+    else v.playbackRate = 1 - nudge;
   }
-  main.muted = key !== BASE && V[key].audio ? true : main.dataset.userMuted === "1";
+  if (main.playbackRate !== rate) main.playbackRate = rate;
+  const hush = key !== BASE && V[key].audio;
+  if (!HASVOL) main.muted = hush || quiet; else if (hush !== hushed) { hushed = hush; main.volume = hush ? HUSH : vol; }
   badge.style.opacity = sl ? 1 : 0; if (sl) badge.textContent = `${sl.id} · ${LETTERS[pick[sl.id]]}`;
   for (const [id, d] of dots) d.hidden = Math.abs(marks.get(id).t - t) > 0.5;
   head.style.left = `calc(${pct(t)} - 1px)`; tc.textContent = `${t.toFixed(2)} s · frame ${frameOf(t)}`;
@@ -435,11 +493,14 @@ function sync(force) {
   if (CUT && !main.paused) { const e = skipTo(main.currentTime); if (e != null) main.currentTime = Math.min(DUR - 0.5 / FPS, e + 0.001); }
   sync(false); requestAnimationFrame(loop);
 })();
-main.addEventListener("volumechange", () => { if (!Object.values(V).some(x => x.audio && x.v.style.opacity === "1")) main.dataset.userMuted = main.muted ? "1" : "0"; });
+main.addEventListener("volumechange", () => {
+  if (HASVOL) { main.dataset.userMuted = main.muted ? "1" : "0"; if (!hushed) vol = main.volume; else if (main.volume !== HUSH) { vol = main.volume; main.volume = HUSH; } }
+  else if (!Object.values(V).some(x => x.audio && x.v.style.opacity === "1")) main.dataset.userMuted = main.muted ? "1" : "0";
+});
 main.addEventListener("seeked", () => sync(true));
 main.addEventListener("pause", () => { Object.values(V).forEach(x => x.v !== main && x.v.pause()); play.textContent = "Play"; });
-main.addEventListener("play", () => { sync(true); play.textContent = "Pause"; });
-play.addEventListener("click", () => main.paused ? main.play() : main.pause());
+main.addEventListener("play", () => { from = main.currentTime; sync(true); play.textContent = "Pause"; });
+play.addEventListener("click", () => main.paused ? playFrom(main.ended ? 0 : main.currentTime) : main.pause());
 // Scrub: press anywhere on the track and drag; the playhead follows frame by frame and never snaps to a segment.
 let scrub = null;
 const scrubTo = e => { const r = lane.getBoundingClientRect(); seekFrame(frameOf(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * DUR)); };
@@ -449,7 +510,7 @@ track.addEventListener("pointerdown", e => {
   track.setPointerCapture(e.pointerId); track.classList.add("scrub"); scrubTo(e); e.preventDefault();
 });
 track.addEventListener("pointermove", e => { if (scrub && e.pointerId === scrub.id) scrubTo(e); });
-const endScrub = e => { if (!scrub || e.pointerId !== scrub.id) return; track.classList.remove("scrub"); if (scrub.resume) main.play(); scrub = null; };
+const endScrub = e => { if (!scrub || e.pointerId !== scrub.id) return; track.classList.remove("scrub"); if (scrub.resume) playFrom(main.currentTime); scrub = null; };
 track.addEventListener("pointerup", endScrub); track.addEventListener("pointercancel", endScrub);
 // Frame stepping: Left/Right one frame, Shift+Left/Right one second.
 addEventListener("keydown", e => {
@@ -459,4 +520,3 @@ addEventListener("keydown", e => {
   seekFrame(frameOf(main.currentTime) + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? Math.round(FPS) : 1));
 });
 </script>
-

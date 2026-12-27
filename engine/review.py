@@ -38,7 +38,9 @@ def board(job,folder,tl,plan,kind,meta):
         require(alt["id"] not in cfg["videos"],"Duplicate option.")
         cfg["videos"][alt["id"]]={"src":name,"start":float(alt.get("start",0))}
     save(out/"board.json",cfg)
-    run("node",ROOT/"board/scripts/make-board.mjs",out/"board.json",out)
+    player=ROOT/".cache/track-board/player.html"
+    run("node",ROOT/"board/scripts/make-board.mjs",out/"board.json",out,
+        player if player.is_file() else ROOT/"board/assets/track-template.html")
     return eyes(media,folder/"words.json",folder/"gaze.json")
 def project_map():
     run("node",ROOT/"engine/map.mjs")

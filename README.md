@@ -24,7 +24,9 @@ First check whether you can work directly on my Mac. If switching environments o
 
 > Show me the latest preview and decisions for the video I was working on. Tell me what needs my input before you continue.
 
-Setup can require Apple's developer tools, Homebrew, a local English speech model and permission to install software. Your agent can explain any step. The first download needs internet. Keep the originals in place through export.
+Setup can require Apple's developer tools, Homebrew, a local English speech model and permission to install software. Your agent can explain any step. Setup and each new video fetch the latest [track-board](https://skills.sh/olafbobryk/skills/track-board) player from [Olaf’s public skills](https://github.com/olafBobryk/skills/tree/main/track-board) through the skills.sh CLI. The download runs in a temporary project with CLI telemetry disabled. Talking Head keeps its own generator for marker-only reviews, removes external fonts and keeps feedback local. If an update fails validation or the network is down, the last working or bundled player stays available. Existing boards keep their original playback code. Run `python3 engine/refresh_board.py` to refresh manually.
+
+The first download needs internet. Keep the originals in place through export.
 
 Open [the sample trackboard](Example/index.html) locally after cloning. It uses synthetic speech and a test pattern.
 

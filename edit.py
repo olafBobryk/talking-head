@@ -64,6 +64,9 @@ def main():
     file=d/'job.json'
     if c=='new':
         require(not d.exists(),"Choose a new video name. Earlier work stays intact.")
+        if (ROOT/".cache/track-board").is_dir():
+            from refresh_board import update
+            update()
         cfg=settings(read(PREF),a.prefs)
         src=[]
         for path in a.clips:

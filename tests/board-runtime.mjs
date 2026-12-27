@@ -2,7 +2,7 @@
 import vm from "node:vm";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-const html=readFileSync(new URL("../board/assets/track-template.html",import.meta.url),"utf8");
+const html=readFileSync(process.argv[2] || new URL("../board/assets/track-template.html",import.meta.url),"utf8");
 const source=html.split("<script>").at(-1).split("</script>")[0];
 for(const cuts of [false,true]){
  const nodes=new Map(),storage=new Map();
@@ -19,7 +19,7 @@ for(const cuts of [false,true]){
  }
  const get=id=>{if(!nodes.has(id)) nodes.set(id,new Stub());return nodes.get(id)};
  let copied="";
- const world={document:{querySelector:get,getElementById:get,createElement:()=>new Stub(),querySelectorAll:()=>[]},
+ const world={setTimeout(){},ResizeObserver:class {observe(){}},document:{querySelector:get,getElementById:get,createElement:()=>new Stub(),querySelectorAll:()=>[]},
  localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},window:{},
  navigator:{platform:"Mac",clipboard:{writeText:async t=>{copied=t}}},
  fetch:async()=>({ok:false}),requestAnimationFrame(){},addEventListener(){},console};
