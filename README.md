@@ -1,14 +1,34 @@
 # Talking Head
 
-Keep this folder as your video project. Open it in Claude Code or Codex on a Mac. Start a conversation here and paste this message.
+![Editing workflow with separate approval for the opening and full preview](workflow.svg)
 
-> Set up this folder as my video editing project. Read AGENTS.md and follow the video skill. Check my computer, guide me through setup and ask one question at a time. Show me how to make my first video and explain what happens behind the scenes.
+Turn raw talking-head recordings into an edit you can review with your agent. Choose clean cuts or give the agent creative control. Check the first few seconds before it spends time on the rest.
+
+## Instant Setup
+
+**First-time bootstrap** · Paste this into an agent that can work on your Mac.
+
+```text
+I want to edit talking-head videos on my Mac. Set up a fresh, reusable project from https://github.com/olafBobryk/talking-head. Keep any earlier setup and recordings untouched.
+
+Show me it works by checking the local tools, generating the project map and opening the sample trackboard. Verify playback and that you can add and undo a marker. Tell me what you actually tested, where to return for my next video and what to say to start it.
+
+First check whether you can work directly on my Mac. If switching environments or granting access would help, tell me what and why in one line. Otherwise start now. Follow the project instructions, explain things plainly and do everything you can yourself. If only I can do something, give me that one step and wait. Ask before irreversible changes, spending money, changing account settings or sharing anything. If blocked, show the exact error and what you tried.
+```
+
+**Already cloned** · Open the project folder and paste this.
+
+> Set up this copy of Talking Head. Follow AGENTS.md, keep my existing work intact, check the tools and show me the sample board and project map. Explain what you verified and what still needs my attention.
+
+**Continue an existing video** · Open a fresh conversation in the same project.
+
+> Show me the latest preview and decisions for the video I was working on. Tell me what needs my input before you continue.
 
 Setup can require Apple's developer tools, Homebrew, a local English speech model and permission to install software. Your agent can explain any step. The first download needs internet. Keep the originals in place through export.
 
 Try [the sample trackboard](Example/index.html) before setup. It uses synthetic speech and a test pattern.
 
-## Make a video
+## How It Works
 
 Open a new conversation **in this same project** and say “I’m making a video. My clips are in Downloads.” Add a script if you have one. Point to the exact files if other recordings are mixed in.
 
@@ -24,8 +44,15 @@ Approve the opening to start the rest. The full preview is a lighter review copy
 
 Open Map.html after setup to find the current step and earlier rounds. Each video has its own folder under videos. The timeline is the list of source ranges used in the edit. Your agent can explain any term.
 
-## Scope of this build
+## Boundaries
 
 Mac first. English speech by default. Local media processing, with the usual access of your chosen agent to files you give it. Keep this project private after setup. Share a fresh copy without your footage or settings. The editor never posts or sends a DM.
 
 This is an agent-driven editor. The agent chooses takes, interprets feedback and designs Free range visuals. Commands and file formats are in [the workflow](SKILL.md). The tools can also run on Linux with Python 3.9+, NumPy, Node 22+, FFmpeg and ffprobe. Local transcription needs whisper-cli and a model. Without them, the agent needs timed notes or direct access to review speech. Apple gaze analysis requires macOS and Swift. See [verification](TESTING.md).
+
+## Docs
+
+- [Editing workflow](SKILL.md) · Agent instructions and approval rules.
+- [Testing](TESTING.md) · Try a complete edit and check the result.
+- [Project map](Workflow.md) · The steps in each video.
+- [Sample files](Example/) · Open index.html locally after setup.

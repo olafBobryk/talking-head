@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="230" viewBox="0 0 1200 230" role="img" aria-labelledby="t">
+<title id="t">Review the opening, approve the full edit, then export the master</title>
+<rect width="1200" height="230" rx="20" fill="#102d2b"/>
+<g font-family="system-ui,sans-serif" fill="#ebf4ef" font-size="33" font-weight="600">
+<text x="50" y="80">Opening</text><text x="446" y="80">Full preview</text><text x="852" y="80">Master</text>
+<g fill="#acd1c2" font-size="22" font-weight="400"><text x="50" y="119">Approve the first thought</text><text x="446" y="119">Approve the whole edit</text><text x="852" y="119">Export from originals</text></g></g>
+<path d="M50 173H384 M446 173H790 M852 173H1145" stroke="#88deba" stroke-width="9" stroke-linecap="round"/>
+<path d="M379 162l12 11-12 11 M785 162l12 11-12 11" stroke="#88deba" stroke-width="6" fill="none"/></svg>
