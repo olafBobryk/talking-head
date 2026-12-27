@@ -1,0 +1,15 @@
+videos/
+preferences.json
+Map.html
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.mp4
+*.mov
+*.MOV
+*.wav
+*.m4a
+*.mkv
+footage/
+*.writing

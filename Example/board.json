@@ -1,0 +1,60 @@
+{
+  "title": "Example \u00b7 A clean cut",
+  "boardTitle": "Review an example",
+  "aspect": "360/640",
+  "localOnly": true,
+  "hint": "Try a marker or toggle the middle line.",
+  "base": "base",
+  "videos": {
+    "base": {
+      "src": "review.mp4"
+    }
+  },
+  "spans": [
+    {
+      "name": "I made a tool to edit my videos.",
+      "a": 0.0,
+      "b": 2.4,
+      "thumb": "still0.jpg"
+    },
+    {
+      "name": "It lets me keep the pauses I like.",
+      "a": 2.4,
+      "b": 4.733333333333333,
+      "thumb": "still1.jpg"
+    },
+    {
+      "name": "And I choose the final cut.",
+      "a": 4.733333333333333,
+      "b": 6.933333333333334,
+      "thumb": "still2.jpg"
+    }
+  ],
+  "slots": [],
+  "cutdown": {
+    "script": [
+      {
+        "text": "I made a tool to edit my videos.",
+        "a": 0.0,
+        "b": 2.4
+      },
+      {
+        "text": "It lets me keep the pauses I like.",
+        "a": 2.4,
+        "b": 4.733333333333333,
+        "cut": "C1"
+      },
+      {
+        "text": "And I choose the final cut.",
+        "a": 4.733333333333333,
+        "b": 6.933333333333334
+      }
+    ],
+    "cuts": [
+      {
+        "id": "C1",
+        "why": "A shorter version loses the line about timing."
+      }
+    ]
+  }
+}
